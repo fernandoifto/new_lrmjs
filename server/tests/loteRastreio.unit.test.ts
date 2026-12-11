@@ -3,6 +3,7 @@ import {
     buildCodigoRastreioLote,
     buildCodigoRastreioUnidade,
     formatValidadeAammdd,
+    gerarSequenciaHex,
     parseCodigoRastreio,
     sanitizeNumeroLoteParaCodigo,
 } from "../src/utils/loteRastreio";
@@ -49,6 +50,28 @@ describe("loteRastreio", () => {
             numero: "ABC99",
             validadeAammdd: validade,
             unidade: 3,
+            hexUnico: null,
+        });
+    });
+
+    it("anexa sequência hexadecimal sem repetir e ainda lê o código antigo", () => {
+        const opts = { id: 1, numero: "000001124", datavencimento: sampleDate };
+        const hexes = Array.from({ length: 200 }, () => gerarSequenciaHex());
+        expect(new Set(hexes).size).toBe(hexes.length);
+        expect(hexes[0]).toMatch(/^[0-9A-F]{20}$/);
+
+        const codigo = buildCodigoRastreioUnidade(opts, 1, hexes[0]);
+        expect(codigo.startsWith("L1-000001124-")).toBe(true);
+        expect(codigo.endsWith(`-${hexes[0]}`)).toBe(true);
+        expect(parseCodigoRastreio(codigo)).toMatchObject({
+            idLote: 1,
+            numero: "000001124",
+            unidade: 1,
+            hexUnico: hexes[0],
+        });
+        expect(parseCodigoRastreio("L1-000001124-2810291")).toMatchObject({
+            unidade: 1,
+            hexUnico: null,
         });
     });
 

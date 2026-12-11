@@ -1,4 +1,28 @@
-/** Código de rastreabilidade unitarizado: L{id}-{numero}-{validade AAMMDD}[+unidade]. */
+/** Código de rastreabilidade: L{id}-{numero}-{validade AAMMDD}{unidade}[-sequência hexadecimal]. */
+
+const HEX_SEQUENCIA_RE = /^[0-9A-F]{8,20}$/;
+
+let sequenciaHex = 0;
+
+/**
+ * 20 caracteres hexadecimais: instante (12) + contador (4) + aleatório (4).
+ * O contador separa etiquetas no mesmo milissegundo; o aleatório separa dois computadores.
+ */
+export function gerarSequenciaHex(): string {
+    sequenciaHex = (sequenciaHex + 1) & 0xffff;
+    const tempo = Date.now().toString(16).toUpperCase().padStart(12, "0").slice(-12);
+    const seq = sequenciaHex.toString(16).toUpperCase().padStart(4, "0");
+    const aleatorio = new Uint8Array(2);
+    const cryptoApi = globalThis.crypto;
+    if (cryptoApi && typeof cryptoApi.getRandomValues === "function") {
+        cryptoApi.getRandomValues(aleatorio);
+    } else {
+        aleatorio[0] = Math.floor(Math.random() * 256);
+        aleatorio[1] = Math.floor(Math.random() * 256);
+    }
+    const rand = Array.from(aleatorio, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join("");
+    return `${tempo}${seq}${rand}`;
+}
 
 /** Datas de lote são calendário (BR); evita divergência UTC vs navegador. */
 const TZ_LOTE = 'America/Sao_Paulo';
@@ -61,9 +85,18 @@ export function buildCodigoRastreioUnidade(
         numero: string;
         datavencimento: string | Date;
     },
-    unidade: number
+    unidade: number,
+    sequenciaHexadecimal?: string
 ): string {
-    return `${buildCodigoRastreioLote(opts)}${unidade}`;
+    const base = `${buildCodigoRastreioLote(opts)}${unidade}`;
+    if (sequenciaHexadecimal == null || sequenciaHexadecimal === "") {
+        return base;
+    }
+    const hex = sequenciaHexadecimal.trim().toUpperCase();
+    if (!HEX_SEQUENCIA_RE.test(hex)) {
+        throw new Error("Sequência hexadecimal inválida");
+    }
+    return `${base}-${hex}`;
 }
 
 export type CodigoRastreioParsed = {
@@ -71,6 +104,7 @@ export type CodigoRastreioParsed = {
     numero: string;
     validadeAammdd: string;
     unidade: number | null;
+    hexUnico: string | null;
     codigoBase: string;
     codigo: string;
 };
@@ -80,7 +114,7 @@ export function parseCodigoRastreio(raw: string): CodigoRastreioParsed | null {
         .trim()
         .toUpperCase()
         .replace(/\s+/g, '');
-    const m = codigo.match(/^L(\d+)-([A-Z0-9]+)-(\d{6})(\d*)$/);
+    const m = codigo.match(/^L(\d+)-([A-Z0-9]+)-(\d{6})(\d*)(?:-([0-9A-F]{8,20}))?$/);
     if (!m) {
         return null;
     }
@@ -88,6 +122,7 @@ export function parseCodigoRastreio(raw: string): CodigoRastreioParsed | null {
     const numero = m[2];
     const validadeAammdd = m[3];
     const unidadeStr = m[4];
+    const hexUnico = m[5] ?? null;
     const unidade = unidadeStr ? parseInt(unidadeStr, 10) : null;
     if (Number.isNaN(idLote) || idLote < 1) {
         return null;
@@ -100,6 +135,7 @@ export function parseCodigoRastreio(raw: string): CodigoRastreioParsed | null {
         numero,
         validadeAammdd,
         unidade,
+        hexUnico,
         codigoBase: `L${idLote}-${numero}-${validadeAammdd}`,
         codigo,
     };

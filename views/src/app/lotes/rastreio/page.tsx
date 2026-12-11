@@ -15,6 +15,7 @@ interface RastreioResult {
     codigo: string;
     codigoBase: string;
     unidade: number | null;
+    hexUnico?: string | null;
     lote: {
         id: number;
         numero: string;
@@ -146,8 +147,7 @@ export default function LoteRastreioPage() {
                                     type="text"
                                     className={styles.searchInput}
                                     value={codigo}
-                                    onChange={(e) => setCodigo(e.target.value)}
-                                    placeholder="Ex.: L2-000225446-2610063"
+                                    placeholder="Ex.: L1-000001124-2810291-019B8E4A1C3F0001A1B2"
                                     autoFocus
                                     autoComplete="off"
                                     spellCheck={false}
@@ -255,6 +255,12 @@ export default function LoteRastreioPage() {
                                                 <span className={styles.label}>Código base do lote</span>
                                                 <span className={styles.value}>{result.codigoBase}</span>
                                             </div>
+                                            {result.hexUnico && (
+                                                <div className={styles.infoItem}>
+                                                    <span className={styles.label}>Código hexadecimal</span>
+                                                    <span className={styles.value}>{result.hexUnico}</span>
+                                                </div>
+                                            )}
                                             <div className={styles.infoItem}>
                                                 <span className={styles.label}>Cadastrado em</span>
                                                 <span className={styles.value}>

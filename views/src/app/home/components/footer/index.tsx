@@ -138,6 +138,14 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} GiftMed. Todos os direitos
             reservados.
           </p>
+          <p className="mt-2 text-xs text-slate-400 sm:text-sm">
+            <Link
+              href="/privacidade"
+              className="transition-colors duration-300 hover:text-emerald-200 hover:underline"
+            >
+              Política de Privacidade
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

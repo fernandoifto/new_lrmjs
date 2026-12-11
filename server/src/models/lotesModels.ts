@@ -359,7 +359,7 @@ class GetLoteByRastreioModel {
     async execute(codigoRaw: string) {
         const parsed = parseCodigoRastreio(codigoRaw);
         if (!parsed) {
-            throw new Error("Código de etiqueta inválido. Use o formato L{id}-{lote}-{validade}[unidade]");
+            throw new Error("Código de etiqueta inválido. Use o formato L{id}-{lote}-{validade}[unidade][-hex]");
         }
 
         const lote = await prismaClient.lotes.findUnique({
@@ -392,6 +392,7 @@ class GetLoteByRastreioModel {
             codigo: parsed.codigo,
             codigoBase,
             unidade: parsed.unidade,
+            hexUnico: parsed.hexUnico,
             lote,
         };
     }

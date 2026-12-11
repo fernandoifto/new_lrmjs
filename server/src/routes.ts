@@ -8,7 +8,8 @@ import {
     MarcarVisitadoController,
     DesmarcarAgendamentoController,
     AtualizarStatusAgendamentoController,
-    DeleteAgendamentoController
+    DeleteAgendamentoController,
+    PurgeAgendamentosController
 } from "./controllers/agendamentosController";
 import { ListTurnosController } from "./controllers/turnosController";
 import { AuthUserController, CreateUserController, DetailUserController, ForgotPasswordController, ResetPasswordController, ListUsersController, GetUserController, UpdateUserController, DeleteUserController } from "./controllers/usersController";
@@ -38,6 +39,7 @@ router.get("/health", (_req, res) => {
 //Rotas de agendamentos
 router.post("/agendamento", new CreateAgendamentosController().handle); // Rota pública para criação de agendamentos
 router.get("/agendamentos/stats", isAuthenticated, hasPermission("agendamentos.ver"), new AgendamentosStatsController().handle);
+router.post("/agendamentos/purgar", isAuthenticated, isAdmin, new PurgeAgendamentosController().handle);
 router.get("/agendamentos", isAuthenticated, hasPermission("agendamentos.ver"), new ListAgendamentosController().handle);
 router.get("/agendamento/:id/lotes", isAuthenticated, hasPermission("agendamentos.ver"), new ListLotesByAgendamentoController().handle);
 router.get("/agendamento/:id", isAuthenticated, hasPermission("agendamentos.ver"), new GetAgendamentoController().handle);

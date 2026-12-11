@@ -15,7 +15,8 @@ export async function proxy(request: NextRequest) {
         "/sem-permissao",
         "/solicitar-doacao",
         "/lotes-disponiveis",
-        "/pacientes/novo"
+        "/pacientes/novo",
+        "/privacidade"
     ];
 
     // Verificar se é uma rota pública

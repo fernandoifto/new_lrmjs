@@ -18,6 +18,7 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
     const [previews, setPreviews] = useState<string[]>([]);
     const [googleMapsUrl, setGoogleMapsUrl] = useState('');
     const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+    const [consentChecked, setConsentChecked] = useState(false);
 
     const resetForm = () => {
         if (formRef.current) {
@@ -28,6 +29,7 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
             setPreviews([]);
             setGoogleMapsUrl('');
             setLocationStatus('idle');
+            setConsentChecked(false);
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
@@ -149,6 +151,10 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
                         className={styles.form} 
                         onSubmit={async (e) => {
                             e.preventDefault();
+                            if (!consentChecked) {
+                                toast.error('É necessário aceitar a Política de Privacidade para continuar.');
+                                return;
+                            }
                             const formData = new FormData(e.currentTarget);
                             
                             // Remover fotos do FormData (se houver) para evitar duplicação
@@ -410,6 +416,24 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
                         )}
                     </div>
                 </div>
+            </div>
+            <div className={styles.consent}>
+                <label className={styles.consentLabel}>
+                    <input
+                        type="checkbox"
+                        name="consentimento"
+                        required
+                        checked={consentChecked}
+                        onChange={(e) => setConsentChecked(e.target.checked)}
+                    />
+                    <span>
+                        Li e concordo com a{' '}
+                        <a href="/privacidade" target="_blank" rel="noopener noreferrer">
+                            Política de Privacidade
+                        </a>{' '}
+                        e autorizo o tratamento dos meus dados pessoais para o agendamento da coleta de medicamentos.
+                    </span>
+                </label>
             </div>
             <div className={styles.formFooter}>
                 <button type="submit" className={styles.btnSubmit}>Confirmar Agendamento</button>

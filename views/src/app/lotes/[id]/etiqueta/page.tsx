@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 import WithPermission from '@/components/withPermission';
 import Link from 'next/link';
 import JsBarcode from 'jsbarcode';
-import { buildCodigoRastreioUnidade, formatValidadeBr } from '@/lib/loteRastreio';
+import { buildCodigoRastreioUnidade, formatValidadeBr, gerarSequenciaHex } from '@/lib/loteRastreio';
 import styles from './page.module.css';
 
 interface Lote {
@@ -45,12 +45,10 @@ function BarcodeSvg({ value }: { value: string }) {
         try {
             JsBarcode(svgRef.current, value, {
                 format: 'CODE128',
-                displayValue: true,
-                fontSize: 10,
-                height: 36,
-                width: 1.2,
+                displayValue: false,
+                height: 32,
+                width: 1,
                 margin: 0,
-                textMargin: 2,
             });
         } catch (error) {
             console.error('Erro ao gerar código de barras:', error);
@@ -147,16 +145,25 @@ export default function EtiquetaUnitarizacaoPage() {
     }, [totalPaginas, etiquetasPorPagina, totalEtiquetas]);
 
     const etiquetasPaginaAtual = paginas[paginaAtual - 1] || [];
+    const loteId = lote?.id ?? 0;
+
+    const sequenciasHex = useMemo(() => {
+        if (!loteId) return [];
+        return Array.from({ length: totalEtiquetas }, () => gerarSequenciaHex());
+    }, [loteId, totalEtiquetas]);
 
     const codigoUnidade = (unidade: number) => {
         if (!lote) return '';
+        const hex = sequenciasHex[unidade - 1];
+        if (!hex) return '';
         return buildCodigoRastreioUnidade(
             {
                 id: lote.id,
                 numero: lote.numero,
                 datavencimento: lote.datavencimento,
             },
-            unidade
+            unidade,
+            hex
         );
     };
 
@@ -197,15 +204,15 @@ export default function EtiquetaUnitarizacaoPage() {
             <article key={n} className={styles.label}>
                 <header className={styles.labelHeader}>{cabecalhoMedicamento}</header>
                 <div className={styles.labelRow}>
-                    <span>Cod: {codigo}</span>
                     <span>Val: {formatValidadeBr(lote.datavencimento)}</span>
+                    <span>Lote: {lote.numero}</span>
                 </div>
                 <div className={styles.labelRow}>
-                    <span>Lote: {lote.numero}</span>
                     <span>Farm./Triagem: {lote.user?.username || '—'}</span>
                 </div>
                 <div className={styles.barcodeWrap}>
                     <BarcodeSvg value={codigo} />
+                    <p className={styles.codigo}>{codigo}</p>
                 </div>
                 <footer className={styles.labelFooter}>
                     Unitarizado em {timestampUnitarizacao} · GiftMed · un. {n}/{totalEtiquetas}

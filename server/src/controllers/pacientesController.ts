@@ -62,6 +62,12 @@ class GetPacienteController {
 
             const getPacienteModel = new GetPacienteModel();
             const paciente = await getPacienteModel.execute(parseInt(routeParam(id)));
+            const { registrarAcessoSensivel } = await import("../utils/acessoSensivel");
+            await registrarAcessoSensivel({
+                userId: req.user?.id,
+                recurso: "paciente",
+                recursoId: paciente.id,
+            });
 
             return res.status(200).json(paciente);
         } catch (error: any) {

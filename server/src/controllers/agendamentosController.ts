@@ -9,6 +9,7 @@ import {
     MarcarVisitadoModel,
     AtualizarStatusAgendamentoModel,
     DeleteAgendamentoModel,
+    PurgeAgendamentosModel,
     AgendamentoStatus,
     AgendamentoSortField,
     AgendamentoViewerContext,
@@ -343,6 +344,35 @@ class DeleteAgendamentoController {
     }
 }
 
+function flagBooleana(value: unknown, fallback: boolean): boolean {
+    if (value === undefined || value === null || value === "") return fallback;
+    const normalized = String(value).trim().toLowerCase();
+    if (["false", "0", "nao", "não", "no"].includes(normalized)) return false;
+    if (["true", "1", "sim", "yes"].includes(normalized)) return true;
+    return fallback;
+}
+
+class PurgeAgendamentosController {
+    async handle(request: Request, response: Response) {
+        try {
+            const raw = request.body?.dias ?? request.query?.dias;
+            const dias = raw !== undefined ? Number(raw) : 180;
+            if (!Number.isFinite(dias) || dias < 1) {
+                return response.status(400).json({ error: "Informe um número de dias maior ou igual a 1" });
+            }
+            const somenteVisitados = flagBooleana(
+                request.body?.somenteVisitados ?? request.query?.somenteVisitados,
+                true
+            );
+            const result = await new PurgeAgendamentosModel().execute(dias, somenteVisitados);
+            return response.json(result);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Erro ao purgar agendamentos";
+            return response.status(400).json({ error: message });
+        }
+    }
+}
+
 export {
     CreateAgendamentosController,
     ListAgendamentosController,
@@ -352,5 +382,6 @@ export {
     MarcarVisitadoController,
     DesmarcarAgendamentoController,
     AtualizarStatusAgendamentoController,
-    DeleteAgendamentoController
+    DeleteAgendamentoController,
+    PurgeAgendamentosController
 }

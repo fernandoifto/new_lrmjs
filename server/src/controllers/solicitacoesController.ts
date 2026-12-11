@@ -108,6 +108,12 @@ class GetSolicitacaoController {
 
             const getSolicitacaoModel = new GetSolicitacaoModel();
             const solicitacao = await getSolicitacaoModel.execute(parseInt(routeParam(id)));
+            const { registrarAcessoSensivel } = await import("../utils/acessoSensivel");
+            await registrarAcessoSensivel({
+                userId: req.user?.id,
+                recurso: "solicitacao",
+                recursoId: solicitacao.id,
+            });
 
             return res.status(200).json(attachUploadTokensToSolicitacao(solicitacao));
         } catch (error: any) {

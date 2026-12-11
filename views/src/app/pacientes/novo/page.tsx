@@ -20,6 +20,7 @@ export default function NovoPacientePage() {
     const [phoneValue, setPhoneValue] = useState('');
     const [cpfValue, setCpfValue] = useState('');
     const [isPublicRegistration, setIsPublicRegistration] = useState(false);
+    const [consentChecked, setConsentChecked] = useState(false);
     const [mounted, setMounted] = useState(false);
     const [formData, setFormData] = useState({
         nome: '',
@@ -84,6 +85,12 @@ export default function NovoPacientePage() {
 
         if (!formData.cartaosus || formData.cartaosus.trim() === '') {
             toast.error('Por favor, preencha o Cartão SUS!');
+            return;
+        }
+
+        const cadastroPublico = new URLSearchParams(window.location.search).has('cpf');
+        if (cadastroPublico && !consentChecked) {
+            toast.error('É necessário aceitar a Política de Privacidade para continuar.');
             return;
         }
 
@@ -254,6 +261,26 @@ export default function NovoPacientePage() {
                                     </div>
                                 </div>
                             </div>
+                            {isPublicRegistration && (
+                                <div className={formStyles.consent}>
+                                    <label className={formStyles.consentLabel}>
+                                        <input
+                                            type="checkbox"
+                                            name="consentimento"
+                                            required
+                                            checked={consentChecked}
+                                            onChange={(e) => setConsentChecked(e.target.checked)}
+                                        />
+                                        <span>
+                                            Li e concordo com a{' '}
+                                            <a href="/privacidade" target="_blank" rel="noopener noreferrer">
+                                                Política de Privacidade
+                                            </a>{' '}
+                                            e autorizo o tratamento dos meus dados pessoais, inclusive dados de saúde, para fins de doação de medicamentos.
+                                        </span>
+                                    </label>
+                                </div>
+                            )}
                             <div className={formStyles.formFooter}>
                                 <button
                                     type="submit"

@@ -1,6 +1,7 @@
 import prismaClient from "../tools/prisma";
 import { parseAndValidateGoogleMapsUrl } from "../utils/safeGoogleMapsUrl";
 import { parseDataVisita } from "../utils/dataVisita";
+import { removeAgendamentoFotos } from "../utils/agendamentoFotos";
 import type { ParsedPagination } from "../utils/pagination";
 
 //Interface do agendamento
@@ -538,6 +539,65 @@ class DeleteAgendamentoModel {
     }
 }
 
+const ANONIMIZADO = "Dados removidos (LGPD)";
+
+class PurgeAgendamentosModel {
+    async execute(dias: number, somenteVisitados: boolean) {
+        if (!Number.isFinite(dias) || dias < 1) {
+            throw new Error("Informe um número de dias maior ou igual a 1");
+        }
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - Math.floor(dias));
+
+        const candidatos = await prismaClient.agendamentos.findMany({
+            where: {
+                created: { lt: cutoff },
+                ...(somenteVisitados ? { status: "VISITADO" } : {}),
+            },
+            select: {
+                id: true,
+                fotos: true,
+                _count: { select: { lotes: true } },
+            },
+        });
+
+        let excluidos = 0;
+        let anonimizados = 0;
+        let arquivosRemovidos = 0;
+
+        for (const ag of candidatos) {
+            arquivosRemovidos += await removeAgendamentoFotos(ag.fotos);
+            if (ag._count.lotes > 0) {
+                await prismaClient.agendamentos.update({
+                    where: { id: ag.id },
+                    data: {
+                        nome: ANONIMIZADO,
+                        endereco: "",
+                        numero: "",
+                        setor: "",
+                        cep: "",
+                        telefone: "",
+                        google_maps_url: null,
+                        fotos: null,
+                    },
+                });
+                anonimizados++;
+            } else {
+                await prismaClient.agendamentos.delete({ where: { id: ag.id } });
+                excluidos++;
+            }
+        }
+
+        return {
+            analisados: candidatos.length,
+            excluidos,
+            anonimizados,
+            arquivosRemovidos,
+            criterio: { dias: Math.floor(dias), somenteVisitados, cutoff: cutoff.toISOString() },
+        };
+    }
+}
+
 export {
     CreateAgendamentosModel,
     ListAgendamentosModel,
@@ -546,5 +606,6 @@ export {
     UpdateAgendamentoModel,
     MarcarVisitadoModel,
     AtualizarStatusAgendamentoModel,
-    DeleteAgendamentoModel
+    DeleteAgendamentoModel,
+    PurgeAgendamentosModel
 }
