@@ -1,24 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import type { IconType } from "react-icons";
+import { FaHandHoldingHeart, FaSignInAlt } from "react-icons/fa";
 
 type Variant = "ghost" | "outline" | "solid";
 
-const navLinks: { href: string; label: string; variant: Variant }[] = [
+const navLinks: { href: string; label: string; variant: Variant; icon?: IconType }[] = [
   {
     href: "/login",
     label: "Login",
     variant: "ghost",
+    icon: FaSignInAlt,
   },
   {
     href: "/agendar",
-    label: "Agendar Coleta",
+    label: "Faça sua doação",
     variant: "solid",
+    icon: FaHandHoldingHeart,
   },
 ];
 
 const baseClass =
-  "inline-flex items-center justify-center rounded-md px-6 py-3 text-sm font-semibold transition-all duration-300 active:translate-y-0";
+  "inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold transition-all duration-300 active:translate-y-0";
 
 const variantClass: Record<Variant, string> = {
   ghost:
@@ -36,12 +40,13 @@ export default function HeaderRight() {
         className="hidden items-center gap-6 lg:flex"
         aria-label="Navegação principal"
       >
-        {navLinks.map(({ href, label, variant }) => (
+        {navLinks.map(({ href, label, variant, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             className={`${baseClass} ${variantClass[variant]}`}
           >
+            {Icon && <Icon className="h-4 w-4" aria-hidden="true" />}
             {label}
           </Link>
         ))}
@@ -51,12 +56,13 @@ export default function HeaderRight() {
         className="flex flex-col gap-3 lg:hidden"
         aria-label="Navegação mobile"
       >
-        {navLinks.map(({ href, label, variant }) => (
+        {navLinks.map(({ href, label, variant, icon: Icon }) => (
           <Link
             key={href}
             href={href}
             className={`${baseClass} ${variantClass[variant]} py-4 text-base`}
           >
+            {Icon && <Icon className="h-5 w-5" aria-hidden="true" />}
             {label}
           </Link>
         ))}

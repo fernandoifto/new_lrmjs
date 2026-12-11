@@ -8,7 +8,7 @@ class CreateRetiradaController {
     async handle(req: Request, res: Response) {
         try {
             const { qtde, id_lotes, id_pacientes } = req.body;
-            const id_users = parseInt(req.query.userId as string); // ID do usuário logado
+            const id_users = req.user?.id;
 
             if (!id_users) {
                 return res.status(401).json({ error: "Usuário não autenticado" });

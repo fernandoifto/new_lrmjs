@@ -9,6 +9,7 @@ import Menu from '../../components/menu';
 import WithPermission from '@/components/withPermission';
 import { hooksAgendamentoForm, ITurno } from '@/app/agendar/hooks/hooksAgendamentoForm';
 import { maskPhone, maskCEP } from '@/app/agendar/utils/masks';
+import { hojeIsoSaoPaulo, validarDiaUtil } from '@/lib/dataVisita';
 import { FaCamera, FaTimes, FaUpload, FaMapMarkerAlt } from 'react-icons/fa';
 import styles from './page.module.css';
 import formStyles from '@/app/agendar/forms/style/styles.module.css';
@@ -73,6 +74,7 @@ export default function NovoAgendamentoPage() {
 }
 
 function NovoAgendamentoForm({ turnos, router }: { turnos: ITurno[]; router: ReturnType<typeof useRouter> }) {
+    const hoje = hojeIsoSaoPaulo();
     const formRef = useRef<HTMLFormElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { handleCreateAgendamento } = hooksAgendamentoForm(turnos);
@@ -453,7 +455,17 @@ function NovoAgendamentoForm({ turnos, router }: { turnos: ITurno[]; router: Ret
                         <div className={formStyles.inputGroup}>
                             <label htmlFor="datavisita">
                                 <span>Melhor Data</span>
-                                <textarea id="datavisita" placeholder="Qual melhores dias da semana ou do mês para a coleta?" required rows={2} name="datavisita" />
+                                <input
+                                    type="date"
+                                    id="datavisita"
+                                    name="datavisita"
+                                    required
+                                    min={hoje}
+                                    onChange={(e) => validarDiaUtil(e.currentTarget)}
+                                />
+                                <small style={{ display: 'block', marginTop: '0.5rem', color: '#666', fontSize: '0.85rem' }}>
+                                    Coletas de segunda a sexta-feira.
+                                </small>
                             </label>
                         </div>
                     </div>

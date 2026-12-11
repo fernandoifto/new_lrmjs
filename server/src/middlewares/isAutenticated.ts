@@ -29,8 +29,7 @@ export async function isAuthenticated(request: Request, response: Response, next
             return response.status(401).end();
         }
 
-        request.query.userId = sub;
-        // Reuse user info in downstream middlewares/controllers.
+        // Express 5: request.query é recalculado a cada acesso; o usuário logado só existe em request.user.
         request.user = {
             id: user.id,
             is_admin: user.is_admin

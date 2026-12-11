@@ -101,12 +101,12 @@ export class UpdateRolePermissoesController {
 export class GetUserPermissoesController {
     async handle(request: Request, response: Response) {
         try {
-            const userId = request.query.userId as string;
+            const userId = request.user?.id;
             if (!userId) {
-                return response.status(400).json({ error: "User ID é obrigatório" });
+                return response.status(401).json({ error: "Usuário não autenticado" });
             }
             const getUserPermissoes = new GetUserPermissoesModel();
-            const permissoes = await getUserPermissoes.execute(Number(userId));
+            const permissoes = await getUserPermissoes.execute(userId);
             return response.json({ permissoes });
         } catch (error: any) {
             return response.status(400).json({ error: error.message });

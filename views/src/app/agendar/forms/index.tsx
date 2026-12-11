@@ -3,10 +3,12 @@ import { useRef, useState } from 'react';
 import styles from './style/styles.module.css';
 import { ITurno, hooksAgendamentoForm } from '@/app/agendar/hooks/hooksAgendamentoForm';
 import { maskPhone, maskCEP } from '@/app/agendar/utils/masks';
-import { FaCalendarAlt, FaCamera, FaTimes, FaUpload, FaMapMarkerAlt } from 'react-icons/fa';
+import { hojeIsoSaoPaulo, validarDiaUtil } from '@/lib/dataVisita';
+import { FaCamera, FaTimes, FaUpload, FaMapMarkerAlt } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
 export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
+    const hoje = hojeIsoSaoPaulo();
     const formRef = useRef<HTMLFormElement>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { handleCreateAgendamento } = hooksAgendamentoForm(turnos);
@@ -171,28 +173,6 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
                         }}
                         encType="multipart/form-data"
                     >
-                        {/* Card de Informação */}
-                        <div className={styles.infoCard}>
-                            <div className={styles.infoCardHeader}>
-                                <div className={styles.cardIcon}>
-                                    <FaCalendarAlt size={20} />
-                                </div>
-                                <h2 className={styles.infoTitle}>Agende a Coleta de Medicamentos</h2>
-                            </div>
-                            <div className={styles.infoCardBody}>
-                                <div className={styles.infoText}>
-                                    <p>Aqui você pode agendar a visita de um agente de saúde para:</p>
-                                    <ul className={styles.infoList}>
-                                        <li>Coletar medicamentos vencidos, destiná-los ao descarte correto;</li>
-                                        <li>Encaminhar medicamentos que você não irá mais utilizar, para possível doação.</li>
-                                    </ul>
-                                    <p className={styles.infoConclusion}>
-                                        Dessa forma, você contribui para a segurança, o cuidado com o meio ambiente e a solidariedade.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
             {/* Cartão de Dados Pessoais */}
             <div className={styles.card}>
                 <div className={styles.cardHeader}>
@@ -205,6 +185,13 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
                     <h3>Contato e endereço</h3>
                 </div>
                 <div className={styles.cardBody}>
+                    <div className={styles.infoText}>
+                        <p>Você pode agendar a visita de um agente de saúde para:</p>
+                        <ul className={styles.infoList}>
+                            <li>Recolher medicamentos vencidos.</li>
+                            <li>Encaminhar medicamentos que você não utiliza mais para doação.</li>
+                        </ul>
+                    </div>
                     <div className={styles.inputRow}>
                         <div className={styles.inputGroup}>
                             <label htmlFor="nome">
@@ -335,7 +322,17 @@ export function AgendarForm({ turnos }: { turnos: ITurno[] }) {
                         <div className={styles.inputGroup}>
                             <label htmlFor="datavisita">
                                 <span>Melhor Data</span>
-                                <textarea id="datavisita" placeholder="Qual melhores dias da semana ou do mês para a coleta?" required rows={2} name="datavisita" />
+                                <input
+                                    type="date"
+                                    id="datavisita"
+                                    name="datavisita"
+                                    required
+                                    min={hoje}
+                                    onChange={(e) => validarDiaUtil(e.currentTarget)}
+                                />
+                                <small style={{ display: 'block', marginTop: '0.5rem', color: '#666', fontSize: '0.85rem' }}>
+                                    Coletas de segunda a sexta-feira.
+                                </small>
                             </label>
                         </div>
                     </div>

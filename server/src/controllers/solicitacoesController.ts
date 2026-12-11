@@ -135,7 +135,7 @@ class ConcluirDoacaoController {
     async handle(req: Request, res: Response) {
         try {
             const { id } = req.params;
-            const id_users = parseInt(req.query.userId as string);
+            const id_users = req.user?.id;
 
             if (!id_users) {
                 return res.status(401).json({ error: "Usuário não autenticado" });

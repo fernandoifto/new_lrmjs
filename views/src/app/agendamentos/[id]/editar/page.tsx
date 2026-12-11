@@ -9,6 +9,7 @@ import WithPermission from '@/components/withPermission';
 import styles from './page.module.css';
 import Link from 'next/link';
 import { maskPhone, maskCEP } from '@/app/agendar/utils/masks';
+import { formatDataVisita, hojeIsoSaoPaulo, validarDiaUtil } from '@/lib/dataVisita';
 import { FaCamera } from 'react-icons/fa';
 
 interface Agendamento {
@@ -157,7 +158,7 @@ export default function EditarAgendamentoPage() {
                     setor: formData.get('setor'),
                     cep: cepValue.replace(/\D/g, ''),
                     telefone: phoneValue.replace(/\D/g, ''),
-                    datavisita: formData.get('datavisita'),
+                    datavisita: (formData.get('datavisita') as string) || agendamento.datavisita,
                     google_maps_url: formData.get('google_maps_url') as string || null,
                     id_turno: selectedTurno.id,
                     id_user: id_user,
@@ -193,6 +194,13 @@ export default function EditarAgendamentoPage() {
 
     // Encontrar o índice do turno atual
     const currentTurnoIndex = agendamento ? turnos.findIndex(t => t.id === agendamento.id_turno) : -1;
+
+    const hoje = hojeIsoSaoPaulo();
+    const dataVisitaAtual = agendamento?.datavisita && /^\d{4}-\d{2}-\d{2}$/.test(agendamento.datavisita)
+        ? agendamento.datavisita
+        : '';
+    // Data já passada não volta no calendário; campo em branco mantém a data salva.
+    const dataVisitaPassada = Boolean(dataVisitaAtual) && dataVisitaAtual < hoje;
 
     return (
         <WithPermission requiredPermission="agendamentos.editar">
@@ -380,14 +388,20 @@ export default function EditarAgendamentoPage() {
                                     <div className={styles.inputGroup}>
                                         <label htmlFor="datavisita">
                                             <span>Melhor Data</span>
-                                            <textarea 
-                                                id="datavisita" 
-                                                placeholder="Qual melhores dias da semana ou do mês para a coleta?" 
-                                                required 
-                                                rows={2} 
-                                                name="datavisita" 
-                                                defaultValue={agendamento.datavisita || ''}
+                                            <input
+                                                type="date"
+                                                id="datavisita"
+                                                name="datavisita"
+                                                required={!dataVisitaPassada}
+                                                min={hoje}
+                                                defaultValue={dataVisitaPassada ? '' : dataVisitaAtual}
+                                                onChange={(e) => validarDiaUtil(e.currentTarget)}
                                             />
+                                            <small style={{ display: 'block', marginTop: '0.5rem', color: '#666', fontSize: '0.85rem' }}>
+                                                {dataVisitaPassada
+                                                    ? `Data atual: ${formatDataVisita(dataVisitaAtual)} (já passou). Escolha uma nova data a partir de hoje ou deixe em branco para manter. Coletas de segunda a sexta-feira.`
+                                                    : 'Coletas de segunda a sexta-feira.'}
+                                            </small>
                                         </label>
                                     </div>
                                 </div>

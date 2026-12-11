@@ -66,7 +66,6 @@ export function hasPermission(permissionName: string) {
 
             // Se for admin, permite tudo
             if (authenticatedUser.is_admin) {
-                request.query.userId = String(authenticatedUser.id);
                 return next();
             }
 
@@ -78,7 +77,6 @@ export function hasPermission(permissionName: string) {
                 return response.status(403).json({ error: "Acesso negado. Permissão necessária: " + permissionName });
             }
 
-            request.query.userId = String(authenticatedUser.id);
             return next();
         } catch (error) {
             return response.status(401).json({ error: "Token inválido" });

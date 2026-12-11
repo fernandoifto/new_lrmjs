@@ -27,7 +27,6 @@ São **dois serviços** no Coolify (monorepo).
 - [x] `PORT` e `HOST` dinâmicos na API
 - [x] Next.js usa `PORT` do ambiente (Coolify)
 - [x] `Dockerfile` de produção em `server/` e `views/`
-- [x] `docker-compose.prod.yml` de referência
 - [x] `server/.env.example` e `views/.env.production.example`
 - [x] Rota `GET /health` na API
 - [x] `output: standalone` no Next.js
@@ -131,14 +130,14 @@ API_INTERNAL_URL=http://<nome-interno-da-api>:3333
 
 ---
 
-## Deploy manual (Docker Compose)
+## Deploy local (desenvolvimento)
 
 ```bash
 cp server/.env.example server/.env   # preencha
-docker compose -f docker-compose.prod.yml up --build -d
+docker compose up --build
 ```
 
-Acesse: http://localhost:3000
+Acesse: http://localhost:3000 — produção continua via Coolify (Dockerfiles em `server/` e `views/`).
 
 ---
 

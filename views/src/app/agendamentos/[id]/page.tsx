@@ -12,6 +12,7 @@ import styles from './page.module.css';
 import Link from 'next/link';
 import { statusLabel } from '../lib/status';
 import { formatPhone, whatsappUrl } from '../lib/phone';
+import { formatDataVisita } from '@/lib/dataVisita';
 import LotesDoadosSection from './LotesDoadosSection';
 import type { LoteDoado } from './LotesDoadosSection';
 
@@ -399,7 +400,7 @@ export default function AgendamentoViewPage() {
                                     {agendamento.datavisita && (
                                         <div className={styles.infoItem}>
                                             <span className={styles.label}>Melhor Data</span>
-                                            <span className={styles.value}>{agendamento.datavisita}</span>
+                                            <span className={styles.value}>{formatDataVisita(agendamento.datavisita)}</span>
                                         </div>
                                     )}
                                 </div>

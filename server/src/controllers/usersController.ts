@@ -34,15 +34,15 @@ export class CreateUserController {
 export class DetailUserController {
     async handle(request: Request, response: Response) {
         try {
-            const userId = request.query.userId as string;
-            
+            const userId = request.user?.id;
+
             if (!userId) {
                 return response.status(401).json({ error: "User ID not found" });
             }
 
             const user = await prismaClient.users.findUnique({
                 where: {
-                    id: parseInt(userId)
+                    id: userId
                 },
                 select: {
                     id: true,

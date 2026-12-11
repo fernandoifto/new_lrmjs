@@ -1,5 +1,7 @@
+import axios from 'axios';
 import { toast } from 'react-toastify';
 import { api } from '@/api/api';
+import { MSG_FIM_DE_SEMANA, hojeIsoSaoPaulo, isFimDeSemana } from '@/lib/dataVisita';
 
 export interface ITurno {
     id: number;
@@ -33,6 +35,16 @@ export const hooksAgendamentoForm = (turnos: ITurno[]) => {
         // Validação dos campos obrigatórios
         if (Object.values(formValues).some(value => !value)) {
             toast.error('Preencha todos os campos!');
+            return false;
+        }
+
+        if (formValues.datavisita < hojeIsoSaoPaulo()) {
+            toast.error('A data da visita não pode ser anterior a hoje.');
+            return false;
+        }
+
+        if (isFimDeSemana(formValues.datavisita)) {
+            toast.error(MSG_FIM_DE_SEMANA);
             return false;
         }
 
@@ -83,7 +95,8 @@ export const hooksAgendamentoForm = (turnos: ITurno[]) => {
             return false;
         } catch (error) {
             console.error('Erro ao criar agendamento:', error);
-            toast.error('Erro ao criar agendamento. Por favor, tente novamente.');
+            const apiError = axios.isAxiosError(error) ? error.response?.data?.error : undefined;
+            toast.error(typeof apiError === 'string' ? apiError : 'Erro ao criar agendamento. Por favor, tente novamente.');
             return false;
         }
     };

@@ -199,6 +199,20 @@ describe("Segurança da API (integração)", () => {
         });
     });
 
+    describe("Usuário logado vem do token, não da query (Express 5)", () => {
+        it("GET /detail retorna o usuário do token (antes: 401 'User ID not found' e login impossível)", async () => {
+            const res = await request(app).get("/detail").set("Authorization", `Bearer ${jwtForUser(2)}`);
+            expect(res.status).toBe(200);
+            expect(res.body.id).toBe(2);
+        });
+
+        it("GET /detail ignora ?userId= enviado pelo cliente (anti-IDOR)", async () => {
+            const res = await request(app).get("/detail?userId=1").set("Authorization", `Bearer ${jwtForUser(2)}`);
+            expect(res.status).toBe(200);
+            expect(res.body.id).toBe(2);
+        });
+    });
+
     describe("Paciente: CPF e contexto (LGPD / IDOR)", () => {
         it("GET /paciente/cpf/:cpf não expõe PII completo — apenas id e pacienteContextToken", async () => {
             prismaMock.pacientes.findFirst.mockResolvedValue({

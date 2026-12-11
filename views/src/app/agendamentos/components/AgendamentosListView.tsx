@@ -25,6 +25,7 @@ import styles from './AgendamentosListView.module.css';
 import Link from 'next/link';
 import jsPDF from 'jspdf';
 import type { PaginationMeta } from '@/lib/pagedApi';
+import { formatDataVisita } from '@/lib/dataVisita';
 import { PaginationBar } from '@/components/PaginationBar';
 import {
     AgendamentoStatus,
@@ -403,7 +404,7 @@ function AgendamentosListViewContent() {
                     ag.nome,
                     `${formatAddress(ag.endereco, ag.numero)} — ${ag.setor}`,
                     formatPhone(ag.telefone),
-                    ag.datavisita || '',
+                    formatDataVisita(ag.datavisita),
                     statusLabel[ag.status],
                 ];
                 rowData.forEach((data, idx) => {
@@ -681,7 +682,7 @@ function AgendamentosListViewContent() {
                                                             <span className={styles.subText}>{ag.setor}</span>
                                                         </div>
                                                     </td>
-                                                    <td className={styles.hideTablet}>{ag.datavisita || '—'}</td>
+                                                    <td className={styles.hideTablet}>{formatDataVisita(ag.datavisita) || '—'}</td>
                                                     <td className={styles.hideMobile}>
                                                         <WhatsAppPhoneLink phone={ag.telefone} />
                                                     </td>
@@ -713,7 +714,7 @@ function AgendamentosListViewContent() {
                                             </div>
                                             <p className={styles.mobileMeta}>
                                                 {formatAddress(ag.endereco, ag.numero)} — {ag.setor}
-                                                {ag.datavisita ? ` · ${ag.datavisita}` : ''}
+                                                {ag.datavisita ? ` · ${formatDataVisita(ag.datavisita)}` : ''}
                                             </p>
                                             <p className={styles.mobileMeta}>
                                                 <WhatsAppPhoneLink phone={ag.telefone} />

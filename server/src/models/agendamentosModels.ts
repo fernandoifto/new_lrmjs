@@ -1,5 +1,6 @@
 import prismaClient from "../tools/prisma";
 import { parseAndValidateGoogleMapsUrl } from "../utils/safeGoogleMapsUrl";
+import { parseDataVisita } from "../utils/dataVisita";
 import type { ParsedPagination } from "../utils/pagination";
 
 //Interface do agendamento
@@ -138,6 +139,7 @@ class CreateAgendamentosModel{
     async execute({ nome, endereco, numero, setor, cep, telefone, datavisita, fotos, google_maps_url, id_turno }: 
         IAgendamento) {
         const safeMapsUrl = parseAndValidateGoogleMapsUrl(google_maps_url);
+        const safeDataVisita = parseDataVisita(datavisita);
         const agendamento = await prismaClient.agendamentos.create({
             data: {
                 nome: nome,
@@ -146,7 +148,7 @@ class CreateAgendamentosModel{
                 setor: setor,
                 cep: cep,
                 telefone: telefone,
-                datavisita: datavisita,
+                datavisita: safeDataVisita,
                 fotos: fotos || null,
                 google_maps_url: safeMapsUrl,
                 id_turno: id_turno,
@@ -306,7 +308,10 @@ class UpdateAgendamentoModel {
         if (data.setor) updateData.setor = data.setor;
         if (data.cep) updateData.cep = data.cep;
         if (data.telefone) updateData.telefone = data.telefone;
-        if (data.datavisita !== undefined) updateData.datavisita = data.datavisita;
+        // Data passada já gravada pode ser mantida; só uma data nova precisa ser hoje ou depois.
+        if (data.datavisita !== undefined && data.datavisita !== agendamentoExists.datavisita) {
+            updateData.datavisita = parseDataVisita(data.datavisita);
+        }
         if (data.fotos !== undefined) updateData.fotos = data.fotos;
         if (data.google_maps_url !== undefined) {
             updateData.google_maps_url = parseAndValidateGoogleMapsUrl(data.google_maps_url);
