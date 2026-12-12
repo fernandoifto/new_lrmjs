@@ -9,7 +9,7 @@
     "dev": "cross-env NODE_OPTIONS=--disable-warning=DEP0040 ts-node-dev src/server.ts",
     "build:prod": "npm run prisma:generate && NODE_ENV=production tsc -p tsconfig.build.json && cp -r src/tools/generated dist/tools/",
     "start:prod": "NODE_ENV=production node dist/server.js",
-    "deploy:prod": "npm run prisma:migrate:deploy && npm run start:prod",
+    "deploy:prod": "node prisma/recover-failed-datavisita.js && npm run prisma:migrate:deploy && npm run start:prod",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
