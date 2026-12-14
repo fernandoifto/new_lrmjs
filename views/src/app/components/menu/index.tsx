@@ -6,7 +6,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { api } from '@/api/api';
 import { toast } from 'react-toastify';
 import { usePermissions } from '@/hooks/usePermissions';
-import { FaUsersCog, FaCalendarAlt, FaPills, FaUserCircle, FaSignOutAlt, FaHandHoldingHeart } from 'react-icons/fa';
+import { FaUsersCog, FaCalendarAlt, FaPills, FaUserCircle, FaSignOutAlt, FaHandHoldingHeart, FaChartLine } from 'react-icons/fa';
 import styles from './styles.module.css';
 
 interface User {
@@ -57,6 +57,9 @@ export default function Menu() {
     }
 
     const isActive = (path: string) => {
+        if (path === '/dashboard') {
+            return pathname === '/dashboard';
+        }
         if (path === '/agendamentos') {
             return pathname === '/agendamentos' || pathname.startsWith('/agendamentos/');
         }
@@ -78,6 +81,18 @@ export default function Menu() {
             <div className={styles.menuContent}>
                 <div className={styles.menuWrapper}>
                     <div className={styles.menuItems}>
+                        {(isAdmin || hasAnyPermission(['agendamentos.ver', 'lotes.ver'])) && (
+                            <Link 
+                                href="/dashboard" 
+                                className={`${styles.menuItem} ${isActive('/dashboard') ? styles.active : ''}`}
+                            >
+                                <FaChartLine size={20} />
+                                <span>Dashboard</span>
+                            </Link>
+                        )}
+
+                        <span className={styles.menuDivider} aria-hidden />
+
                         {(isAdmin || hasPermission('agendamentos.ver')) && (
                             <Link 
                                 href="/agendamentos" 
@@ -109,13 +124,16 @@ export default function Menu() {
                         )}
 
                         {isAdmin && (
-                            <Link 
-                                href="/permissoes" 
-                                className={`${styles.menuItem} ${isActive('/permissoes') || isActive('/users') ? styles.active : ''}`}
-                            >
-                                <FaUsersCog size={20} />
-                                <span>Grupos e Usuários</span>
-                            </Link>
+                            <>
+                                <span className={styles.menuDivider} aria-hidden />
+                                <Link 
+                                    href="/permissoes" 
+                                    className={`${styles.menuItem} ${isActive('/permissoes') || isActive('/users') ? styles.active : ''}`}
+                                >
+                                    <FaUsersCog size={20} />
+                                    <span>Grupos e Usuários</span>
+                                </Link>
+                            </>
                         )}
                     </div>
 

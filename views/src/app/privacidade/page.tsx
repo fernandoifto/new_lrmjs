@@ -9,12 +9,12 @@ export const metadata: Metadata = {
         "Como a GiftMed trata dados pessoais, em conformidade com a LGPD (Lei nº 13.709/2018).",
 };
 
-const RAZAO_SOCIAL = "[RAZÃO SOCIAL DA INSTITUIÇÃO]";
-const CNPJ = "[CNPJ]";
+const RAZAO_SOCIAL = "SHAREMEDI - TECNOLOGIA SOCIAL PARA FARMACIA SOLIDARIA DE MEDICAMENTOS INOVA SIMPLES (I.S.)";
+const CNPJ = "68.852.840/0001-16";
 const EMAIL_CONTATO = "contato@giftmed.org";
 const EMAIL_ENCARREGADO = "[e-mail do encarregado]";
 const NOME_ENCARREGADO = "[nome do encarregado de dados]";
-const PRAZO_RETENCAO = "[prazo de retenção, por exemplo 2 anos após a coleta]";
+const PRAZO_RETENCAO = "prazo de retenção, 5 anos após a coleta";
 const ATUALIZADO_EM = "11 de dezembro de 2026";
 
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
@@ -43,9 +43,6 @@ export default function PrivacidadePage() {
                         <Secao titulo="1. Controlador">
                             <p>
                                 O controlador é {RAZAO_SOCIAL}, CNPJ {CNPJ}, responsável pela plataforma GiftMed, em Araguaína — TO.
-                            </p>
-                            <p>
-                                Encarregado pelo tratamento de dados: {NOME_ENCARREGADO}. Contato: {EMAIL_ENCARREGADO}.
                             </p>
                         </Secao>
                         <Secao titulo="2. Dados coletados">
@@ -85,8 +82,6 @@ export default function PrivacidadePage() {
                             <p>Você pode pedir confirmação e acesso, correção, eliminação, informação sobre compartilhamento e revogação do consentimento.</p>
                             <p>
                                 Envie o pedido para{" "}
-                                <a className="text-emerald-700 underline" href={`mailto:${EMAIL_ENCARREGADO}`}>{EMAIL_ENCARREGADO}</a>
-                                {" "}ou{" "}
                                 <a className="text-emerald-700 underline" href={`mailto:${EMAIL_CONTATO}`}>{EMAIL_CONTATO}</a>.
                             </p>
                         </Secao>

@@ -15,6 +15,7 @@ import { formatPhone, whatsappUrl } from '../lib/phone';
 import { formatDataVisita } from '@/lib/dataVisita';
 import LotesDoadosSection from './LotesDoadosSection';
 import type { LoteDoado } from './LotesDoadosSection';
+import { temMedicamentoColetado } from './LotesDoadosSection';
 
 interface Agendamento {
     id: number;
@@ -213,6 +214,10 @@ export default function AgendamentoViewPage() {
     };
 
     const handleDelete = async (id: number) => {
+        if (temMedicamentoColetado(agendamento?.lotes)) {
+            toast.error('Não é possível excluir: o medicamento deste agendamento já foi coletado');
+            return;
+        }
         if (!confirm('Tem certeza que deseja excluir este agendamento? Esta ação não pode ser desfeita.')) {
             return;
         }
@@ -299,16 +304,20 @@ export default function AgendamentoViewPage() {
                                         Editar
                                     </Link>
                                 )}
-                                {agendamento && hasPermission('agendamentos.excluir') && (
-                                    <button
-                                        onClick={() => handleDelete(agendamento.id)}
-                                        className={styles.btnDelete}
-                                        title="Excluir agendamento"
-                                    >
-                                        <FaTrash size={18} />
-                                        Excluir
-                                    </button>
-                                )}
+                                {agendamento && hasPermission('agendamentos.excluir') && (() => {
+                                    const bloqueado = temMedicamentoColetado(agendamento.lotes);
+                                    return (
+                                        <button
+                                            onClick={() => handleDelete(agendamento.id)}
+                                            className={styles.btnDelete}
+                                            title={bloqueado ? "Medicamento já coletado — exclusão bloqueada" : "Excluir agendamento"}
+                                            disabled={bloqueado}
+                                        >
+                                            <FaTrash size={18} />
+                                            Excluir
+                                        </button>
+                                    );
+                                })()}
                             </div>
                         </div>
 

@@ -1,5 +1,8 @@
 // Mapeamento de rotas para permissões necessárias
 export const routePermissions: Record<string, string> = {
+    // Dashboard
+    '/dashboard': 'agendamentos.ver',
+    
     // Agendamentos
     '/agendamentos': 'agendamentos.ver',
     '/agendamentos/list': 'agendamentos.ver',

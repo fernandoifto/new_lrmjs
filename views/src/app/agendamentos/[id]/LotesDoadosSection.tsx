@@ -24,6 +24,16 @@ export interface LoteDoado {
         id: number;
         descricao: string;
     };
+    _count?: {
+        retiradas: number;
+        solicitacoes: number;
+    };
+}
+
+/** Retorna true se algum lote do agendamento já teve retirada (medicamento coletado). */
+export function temMedicamentoColetado(lotes?: LoteDoado[]): boolean {
+    if (!lotes || lotes.length === 0) return false;
+    return lotes.some((lote) => (lote._count?.retiradas ?? 0) > 0);
 }
 
 function formatDate(dateString: string) {

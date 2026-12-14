@@ -62,7 +62,7 @@ export default function Login() {
 
       toast.success('Login realizado com sucesso!');
       setTimeout(() => {
-        router.push('/agendamentos');
+        router.push('/dashboard');
       }, 1000);
     } catch (error: unknown) {
       console.error('Erro ao fazer login:', error);

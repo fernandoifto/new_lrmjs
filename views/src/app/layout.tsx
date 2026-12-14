@@ -24,8 +24,8 @@ export default function RootLayout({
       <body className={inter.className}>
         {children}
         <ToastContainer
-          position="top-right"
-          autoClose={3000}
+          position="top-center"
+          autoClose={10000}
           hideProgressBar={false}
           newestOnTop={false}
           closeOnClick

@@ -260,6 +260,7 @@ class GetAgendamentoModel {
                         medicamento: true,
                         formaFarmaceutica: true,
                         tipoMedicamento: true,
+                        _count: { select: { retiradas: true, solicitacoes: true } },
                     },
                     orderBy: { created: "desc" },
                 },
@@ -526,6 +527,16 @@ class DeleteAgendamentoModel {
 
         const lotesVinculados = await prismaClient.lotes.count({ where: { id_agendamento: id } });
         if (lotesVinculados > 0) {
+            const comRetiradas = await prismaClient.agendamentos.findFirst({
+                where: {
+                    id: id,
+                    lotes: { some: { retiradas: { some: {} } } },
+                },
+                select: { id: true },
+            });
+            if (comRetiradas) {
+                throw new Error("Não é possível excluir: o medicamento deste agendamento já foi coletado");
+            }
             throw new Error("Não é possível excluir um agendamento que possui lotes vinculados");
         }
         
