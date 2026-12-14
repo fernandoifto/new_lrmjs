@@ -1,0 +1,354 @@
+.main {
+  min-height: calc(100vh - 200px);
+  background: var(--cor-fundo, #f8fafc);
+  padding: 1.5rem 0 2.5rem;
+}
+
+.container {
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.contentWrapper {
+  width: 100%;
+  max-width: 1280px;
+}
+
+.pageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.headerIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cor-primaria, #059669);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.headerContent h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--cor-texto, #1e293b);
+}
+
+.headerContent p {
+  margin: 0.25rem 0 0;
+  color: var(--cor-texto-claro, #64748b);
+  font-size: 0.9rem;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpiCard {
+  background: #fff;
+  border: 1px solid var(--cor-borda, #e2e8f0);
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-decoration: none;
+  display: block;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.kpiCard:hover {
+  border-color: var(--cor-primaria, #059669);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
+}
+
+.kpiHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.kpiCount {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--cor-texto, #1e293b);
+  line-height: 1;
+}
+
+.kpiIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kpiIconHoje {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.kpiIconAguardando {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.kpiIconEstoque {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.kpiIconAlerta {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.kpiLabel {
+  font-size: 0.875rem;
+  color: var(--cor-texto-claro, #64748b);
+  font-weight: 500;
+}
+
+.alertsBanner {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.alertsHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #b45309;
+  font-size: 0.95rem;
+}
+
+.alertsList {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.alertTagVencimento {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.825rem;
+  font-weight: 500;
+}
+
+.alertTagEstoque {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #ffedd5;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.825rem;
+  font-weight: 500;
+}
+
+.panelsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .panelsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panelCard {
+  background: #fff;
+  border: 1px solid var(--cor-borda, #e2e8f0);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--cor-borda, #e2e8f0);
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panelTitleIcon {
+  color: var(--cor-primaria, #059669);
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--cor-texto, #1e293b);
+  font-weight: 600;
+}
+
+.btnLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--cor-primaria, #059669);
+  text-decoration: none;
+}
+
+.btnLink:hover {
+  text-decoration: underline;
+}
+
+.emptyPanel {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--cor-texto-claro, #64748b);
+  font-size: 0.9rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  background: #f8fafc;
+  color: var(--cor-texto-claro, #64748b);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid var(--cor-borda, #e2e8f0);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  color: var(--cor-texto, #1e293b);
+}
+
+.row:hover {
+  background: #f8fafc;
+}
+
+.nomeText {
+  display: block;
+  font-weight: 500;
+  color: var(--cor-texto, #1e293b);
+}
+
+.subText {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--cor-texto-claro, #64748b);
+  margin-top: 0.1rem;
+}
+
+.actionsCol {
+  text-align: right;
+  width: 50px;
+}
+
+.btnAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: var(--cor-texto, #1e293b);
+  transition: all 0.15s ease;
+}
+
+.btnAction:hover {
+  background: var(--cor-primaria, #059669);
+  color: #fff;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badgeAguardando {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badgeHoje {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badgeConcluida {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.badgeBaixoEstoque {
+  color: #c2410c;
+  font-weight: 600;
+  background: #fff7ed;
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+}
+
+.badgeVencendo {
+  color: #b45309;
+  font-weight: 500;
+}
+
+.badgeVencido {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.validadeNormal {
+  color: var(--cor-texto, #1e293b);
+}
