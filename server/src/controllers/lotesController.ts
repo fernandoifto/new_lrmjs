@@ -6,6 +6,7 @@ import {
     CreateLoteModel, 
     ListLotesModel,
     ListLotesDisponiveisModel,
+    LotesStatsModel,
     GetLoteModel,
     GetLoteByRastreioModel,
     UpdateLoteModel, 
@@ -64,6 +65,19 @@ export class ListLotesController {
             return response.json(paginatedResponse(items, total, p.page, p.pageSize));
         } catch (error: unknown) {
             const message = error instanceof Error ? error.message : "Erro ao listar lotes";
+            return response.status(400).json({ error: message });
+        }
+    }
+}
+
+export class LotesStatsController {
+    async handle(_request: Request, response: Response) {
+        try {
+            const stats = new LotesStatsModel();
+            const data = await stats.execute();
+            return response.json(data);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : "Erro ao carregar estatísticas de lotes";
             return response.status(400).json({ error: message });
         }
     }

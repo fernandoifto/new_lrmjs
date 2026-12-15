@@ -211,7 +211,7 @@ class AgendamentosStatsModel {
         const visibility = buildVisibilityWhere(viewer);
         const baseWhere = visibility ? { AND: [visibility] } : {};
 
-        const [total, aguardando, visitaHoje, visitado, setoresRows] = await Promise.all([
+        const [total, aguardando, visitaHoje, visitado, porSetorRows] = await Promise.all([
             prismaClient.agendamentos.count({ where: baseWhere }),
             prismaClient.agendamentos.count({
                 where: visibility
@@ -228,20 +228,30 @@ class AgendamentosStatsModel {
                     ? { AND: [visibility, { status: "VISITADO" }] }
                     : { status: "VISITADO" },
             }),
-            prismaClient.agendamentos.findMany({
+            prismaClient.agendamentos.groupBy({
+                by: ["setor"],
                 where: baseWhere,
-                select: { setor: true },
-                distinct: ["setor"],
-                orderBy: { setor: "asc" },
+                _count: { _all: true },
             }),
         ]);
+
+        const por_setor = porSetorRows
+            .filter((row) => Boolean(row.setor?.trim()))
+            .map((row) => ({
+                setor: row.setor,
+                total: row._count._all,
+            }))
+            .sort((a, b) => b.total - a.total || a.setor.localeCompare(b.setor, "pt-BR"));
 
         return {
             total,
             aguardando_agendamento: aguardando,
             visita_marcada_hoje: visitaHoje,
             visitado,
-            setores: setoresRows.map((row) => row.setor).filter(Boolean),
+            setores: [...por_setor.map((row) => row.setor)].sort((a, b) =>
+                a.localeCompare(b, "pt-BR")
+            ),
+            por_setor,
         };
     }
 }

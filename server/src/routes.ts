@@ -16,7 +16,7 @@ import { AuthUserController, CreateUserController, DetailUserController, ForgotP
 import { CreateTipoMedicamentoController, ListTiposMedicamentosController, GetTipoMedicamentoController, UpdateTipoMedicamentoController, DeleteTipoMedicamentoController } from "./controllers/tiposMedicamentosController";
 import { CreateFormaFarmaceuticaController, ListFormasFarmaceuticasController, GetFormaFarmaceuticaController, UpdateFormaFarmaceuticaController, DeleteFormaFarmaceuticaController } from "./controllers/formasFarmaceuticasController";
 import { CreateMedicamentoController, ListMedicamentosController, GetMedicamentoController, UpdateMedicamentoController, DeleteMedicamentoController } from "./controllers/medicamentosController";
-import { CreateLoteController, ListLotesController, ListLotesDisponiveisController, GetLoteController, GetLoteByRastreioController, UpdateLoteController, DeleteLoteController, ListLotesByAgendamentoController } from "./controllers/lotesController";
+import { CreateLoteController, ListLotesController, ListLotesDisponiveisController, LotesStatsController, GetLoteController, GetLoteByRastreioController, UpdateLoteController, DeleteLoteController, ListLotesByAgendamentoController } from "./controllers/lotesController";
 import { CreatePacienteController, ListPacientesController, GetPacienteController, GetPacienteByCPFController, UpdatePacienteController, DeletePacienteController } from "./controllers/pacientesController";
 import { CreateRetiradaController, ListRetiradasController, GetRetiradaController, UpdateRetiradaController, DeleteRetiradaController } from "./controllers/retiradasController";
 import { CreateSolicitacaoController, ListSolicitacoesController, GetSolicitacaoController, ConfirmarSolicitacaoController, ConcluirDoacaoController, RecusarSolicitacaoController, DeleteSolicitacaoController, ListSolicitacoesByPacienteController } from "./controllers/solicitacoesController";
@@ -88,6 +88,7 @@ router.delete("/medicamento/:id", isAuthenticated, hasPermission("medicamentos.e
 //Rotas de lotes
 router.post("/lote", isAuthenticated, hasPermission("lotes.criar"), new CreateLoteController().handle);
 router.get("/lotes", isAuthenticated, hasPermission("lotes.ver"), new ListLotesController().handle);
+router.get("/lotes/stats", isAuthenticated, hasPermission("lotes.ver"), new LotesStatsController().handle);
 router.get("/lotes-disponiveis", new ListLotesDisponiveisController().handle); // Rota pública para lotes disponíveis
 router.get("/lotes/rastreio", isAuthenticated, hasPermission("lotes.ver"), new GetLoteByRastreioController().handle);
 router.get("/lote/:id", isAuthenticated, hasPermission("lotes.ver"), new GetLoteController().handle);

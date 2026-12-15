@@ -342,6 +342,55 @@ class ListLotesDisponiveisModel {
     }
 }
 
+const LOTE_ALERTA_BAIXO_ESTOQUE = 5;
+const LOTE_ALERTA_DIAS_VENCIMENTO = 30;
+
+class LotesStatsModel {
+    async execute() {
+        const hoje = new Date();
+        hoje.setHours(0, 0, 0, 0);
+
+        const em30Dias = new Date(hoje);
+        em30Dias.setDate(em30Dias.getDate() + LOTE_ALERTA_DIAS_VENCIMENTO);
+
+        const alertaWhere = {
+            OR: [
+                { datavencimento: { lt: hoje } },
+                { datavencimento: { gte: hoje, lte: em30Dias } },
+                { qtde: { gt: 0, lte: LOTE_ALERTA_BAIXO_ESTOQUE } },
+            ],
+        };
+
+        const [estoqueAgg, vencidos, vencimentoProximo, baixoEstoque, alertasTotal, alertas] =
+            await Promise.all([
+                prismaClient.lotes.aggregate({ _sum: { qtde: true } }),
+                prismaClient.lotes.count({ where: { datavencimento: { lt: hoje } } }),
+                prismaClient.lotes.count({
+                    where: { datavencimento: { gte: hoje, lte: em30Dias } },
+                }),
+                prismaClient.lotes.count({
+                    where: { qtde: { gt: 0, lte: LOTE_ALERTA_BAIXO_ESTOQUE } },
+                }),
+                prismaClient.lotes.count({ where: alertaWhere }),
+                prismaClient.lotes.findMany({
+                    where: alertaWhere,
+                    include: loteInclude,
+                    orderBy: { datavencimento: "asc" },
+                    take: 7,
+                }),
+            ]);
+
+        return {
+            total_estoque: estoqueAgg._sum.qtde ?? 0,
+            vencidos,
+            vencimento_proximo: vencimentoProximo,
+            baixo_estoque: baixoEstoque,
+            alertas_total: alertasTotal,
+            alertas,
+        };
+    }
+}
+
 class GetLoteModel {
     async execute(id: number) {
         const lote = await prismaClient.lotes.findUnique({
@@ -524,6 +573,7 @@ export {
     CreateLoteModel,
     ListLotesModel,
     ListLotesDisponiveisModel,
+    LotesStatsModel,
     GetLoteModel,
     GetLoteByRastreioModel,
     UpdateLoteModel,
